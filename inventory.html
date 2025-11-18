@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/inventory.js" defer></script>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2 class="logo">My Dashboard</h2>
+    <a href="dashboard.html" class="menu-btn">Dashboard</a>
+    <a href="orders.html" class="menu-btn">Orders</a>
+    <a href="inventory.html" class="menu-btn">Inventory</a>
+    <a href="sales.html" class="menu-btn">Sales</a>
+    <a href="payments.html" class="menu-btn">Payments</a>
+</div>
+
+<div class="page-container">
+    <h1 class="page-title">Inventory</h1>
+
+    <div class="form-box">
+        <input id="iname" placeholder="Item Name">
+        <input id="stock" type="number" placeholder="Initial Stock">
+        <button class="btn" onclick="addInventory()">Add Inventory</button>
+    </div>
+
+    <table class="table" id="invTable">
+        <tr>
+            <th>Item</th>
+            <th>Stock</th>
+            <th>Last Updated</th>
+        </tr>
+    </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Tracker</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+        }
+
+        .nav {
+            background: #6a11cb;
+            padding: 15px;
+            text-align: center;
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            margin: 25px auto;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid #bbb;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2575fc;
+            color: white;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1a5fd7;
+        }
+
+        .reset-btn {
+            background: #d9534f;
+        }
+        .reset-btn:hover {
+            background: #c9302c;
+        }
+
+        .expense-list {
+            margin-top: 20px;
+        }
+
+        .expense-item {
+            background: #fafafa;
+            padding: 14px;
+            margin-top: 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            border-left: 5px solid #6a11cb;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .total-box {
+            margin-top: 20px;
+            background: #6a11cb;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="nav">Expense Tracker</div>
+
+<div class="container">
+    <h2>Add Your Expense</h2>
+
+    <input type="text" id="expenseName" placeholder="Expense Name">
+    <input type="number" id="expenseAmount" placeholder="Amount">
+
+    <button onclick="addExpense()">Add Expense</button>
+    <button class="reset-btn" onclick="resetExpenses()">Clear All</button>
+
+    <div class="expense-list" id="expenseList">No expenses yet.</div>
+
+    <div class="total-box" id="totalBox">Total: ₹0</div>
+</div>
+
+<script>
+    let expenses = [];
+
+    function addExpense() {
+        const name = document.getElementById("expenseName").value;
+        const amount = document.getElementById("expenseAmount").value;
+
+        if (name.trim() === "" || amount.trim() === "" || isNaN(amount)) {
+            alert("Please enter valid fields");
+            return;
+        }
+
+        expenses.push({ name, amount: Number(amount) });
+
+        document.getElementById("expenseName").value = "";
+        document.getElementById("expenseAmount").value = "";
+
+        renderExpenses();
+    }
+
+    function renderExpenses() {
+        const list = document.getElementById("expenseList");
+
+        if (expenses.length === 0) {
+            list.innerHTML = "No expenses yet.";
+            document.getElementById("totalBox").innerText = "Total: ₹0";
+            return;
+        }
+
+        list.innerHTML = "";
+
+        let total = 0;
+
+        expenses.forEach(exp => {
+            total += exp.amount;
+
+            const item = document.createElement("div");
+            item.className = "expense-item";
+            item.innerHTML = `
+                <span>${exp.name}</span>
+                <span>₹${exp.amount}</span>
+            `;
+            list.appendChild(item);
+        });
+
+        document.getElementById("totalBox").innerText = "Total: ₹" + total;
+    }
+
+    function resetExpenses() {
+        if (confirm("Clear all expenses?")) {
+            expenses = [];
+            renderExpenses();
+        }
+    }
+</script>
+
+</body>
+</html>

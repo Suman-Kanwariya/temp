@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Orders</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/orders.js" defer></script>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2 class="logo">My Dashboard</h2>
+    <a href="dashboard.html" class="menu-btn">Dashboard</a>
+    <a href="orders.html" class="menu-btn">Orders</a>
+    <a href="inventory.html" class="menu-btn">Inventory</a>
+    <a href="sales.html" class="menu-btn">Sales</a>
+    <a href="payments.html" class="menu-btn">Payments</a>
+</div>
+
+<div class="page-container">
+    <h1 class="page-title">Orders</h1>
+
+    <!-- Create Order Form -->
+    <div class="form-box">
+        <input id="pname" placeholder="Product Name">
+        <input id="qty" type="number" placeholder="Quantity">
+        <input id="price" type="number" placeholder="Price">
+        <button class="btn" onclick="createOrder()">Create Order</button>
+    </div>
+
+    <!-- Orders Table -->
+    <table class="table" id="orderTable">
+        <tr>
+            <th>Order ID</th>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th>Total</th>
+            <th>Date</th>
+        </tr>
+    </table>
+</div>
+
+</body>
+</html>

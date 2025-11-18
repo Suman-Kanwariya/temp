@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Dashboard - Fixed Totals</title>
+<style>
+    E:\cli\Hackathon\styles.css
+    E:\cli\Hackathon\payment.css
+  :root{
+    --bg:#f4f6f9; --sidebar:#111; --card:#fff; --muted:#6b7280;
+    --primary:#2563eb; --green:#16a34a; --danger:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:var(--bg);display:flex;min-height:100vh}
+  .sidebar{width:220px;background:var(--sidebar);color:#fff;padding:22px;}
+  .sidebar h1{font-size:20px;margin:0 0 18px}
+  .navlink{display:block;padding:12px 10px;border-radius:8px;color:#eee;text-decoration:none;margin-bottom:10px;background:rgba(255,255,255,0.02)}
+  .main{flex:1;padding:20px}
+  .topbar{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+  .topbar .btn{padding:10px 14px;border-radius:8px;border:none;color:#fff;cursor:pointer;font-weight:700}
+  .btn.blue{background:var(--primary)}
+  .btn.green{background:var(--green)}
+  .btn.red{background:var(--danger)}
+  .card-row{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}
+  .card{flex:1;min-width:220px;background:var(--card);padding:22px;border-radius:12px;box-shadow:0 6px 18px rgba(10,20,40,0.06)}
+  .card h3{margin:0;color:#333;font-size:16px}
+  .metric{font-size:28px;font-weight:800;color:var(--primary);margin-top:12px}
+  .small{color:var(--muted);font-size:13px}
+  /* demo order list */
+  .orders{margin-top:18px}
+  .orders h4{margin:10px 0}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:8px;overflow:hidden}
+  th,td{padding:10px;border-bottom:1px solid #f0f0f0;text-align:left}
+  tr:last-child td{border-bottom:none}
+  .muted{color:var(--muted);font-size:13px}
+  @media (max-width:880px){ .sidebar{display:none} .card-row{flex-direction:column} }
+</style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <h1>My Dashboard</h1>
+    
+    <a href="dashboard.html" class="menu-btn">Dashboard</a>
+    <a href="orders.html" class="menu-btn">Orders</a>
+    <a href="inventory.html" class="menu-btn">Inventory</a>
+    <a  href="settings.html" class="menu-btn">Settings</a>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="btn blue" id="addOrderBtn">Add Order (₹300)</button>
+      <button class="btn green" id="addInventoryBtn">Add Inventory (+10)</button>
+      <button class="btn red" id="cancelOrderBtn">Cancel Last Order</button>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px">Welcome to Dashboard</h2>
+      <div class="small">Orders automatically update sales & inventory</div>
+
+      <div class="card-row">
+        <div class="card">
+          <h3>Total Sales</h3>
+          <div id="salesCount" class="metric">₹0.00</div>
+          <div class="small">All-time sales value</div>
+        </div>
+
+        <div class="card">
+          <h3>Total Orders</h3>
+          <div id="orderCount" class="metric">0</div>
+          <div class="small">Number of orders placed</div>
+        </div>
+
+        <div class="card">
+          <h3>Total Inventory</h3>
+          <div id="inventoryCount" class="metric">0</div>
+          <div class="small">Available stock</div>
+        </div>
+      </div>
+
+      <!-- demo order table -->
+      <div class="orders">
+        <h4>Recent Orders</h4>
+        <table id="ordersTable">
+          <thead>
+            <tr><th>Order ID</th><th>Price</th><th>Qty</th><th>Total</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            <!-- rows populated by JS -->
+          </tbody>
+        </table>
+        <div id="noOrdersMsg" class="muted" style="margin-top:10px">No orders yet.</div>
+      </div>
+    </div>
+  </main>
+
+<script>
+  // === Data model ===
+  let orders = []; // history of orders (LIFO)
+  let totalSales = 0;      // in rupees
+  let totalOrders = 0;     // number of orders placed
+  let totalInventory = 550; // example starting inventory
+
+  // DOM elems
+  const salesEl = document.getElementById('salesCount');
+  const ordersEl = document.getElementById('orderCount');
+  const inventoryEl = document.getElementById('inventoryCount');
+  const tableBody = document.querySelector('#ordersTable tbody');
+  const noOrdersMsg = document.getElementById('noOrdersMsg');
+
+  // formatting
+  function money(v){ return '₹' + Number(v).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+  // update UI
+  function updateUI(){
+    salesEl.innerText = money(totalSales);
+    ordersEl.innerText = totalOrders;
+    inventoryEl.innerText = totalInventory;
+    renderOrdersTable();
+  }
+
+  // render order rows
+  function renderOrdersTable(){
+    tableBody.innerHTML = '';
+    if (orders.length === 0) {
+      noOrdersMsg.style.display = 'block';
+      return;
+    }
+    noOrdersMsg.style.display = 'none';
+    for (let i = 0; i < orders.length; i++){
+      const o = orders[i];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${o.id}</td>
+                      <td>${money(o.price)}</td>
+                      <td>${o.quantity}</td>
+                      <td>${money(o.total)}</td>
+                      <td>${o.date}</td>`;
+      tableBody.appendChild(tr);
+    }
+  }
+
+  // ===== Functions =====
+  // Add an order (price is per unit)
+  function addOrder(price, quantity = 1) {
+    // validate
+    if (!Number.isFinite(price) || isNaN(price) || price < 0) {
+      alert('Invalid price');
+      return;
+    }
+    quantity = Math.max(1, Math.floor(Number(quantity) || 1));
+
+    if (totalInventory < quantity) {
+      alert('Not enough inventory. Add inventory first.');
+      return;
+    }
+
+    const order = {
+      id: 'ORD-' + Date.now().toString().slice(-6),
+      price: Math.round(price * 100) / 100,
+      quantity,
+      total: Math.round(price * quantity * 100) / 100,
+      date: new Date().toLocaleString()
+    };
+
+    // push to history
+    orders.unshift(order); // newest first
+
+    // update aggregates
+    totalOrders += 1;
+    totalSales = Math.round((totalSales + order.total) * 100) / 100;
+    totalInventory -= quantity;
+
+    updateUI();
+  }
+
+  // Add inventory units
+  function addInventory(amount) {
+    amount = Math.floor(Number(amount) || 0);
+    if (amount <= 0) { alert('Enter positive inventory amount'); return; }
+    totalInventory += amount;
+    updateUI();
+  }
+
+  // Cancel last order (revert aggregates)
+  function cancelLastOrder() {
+    if (orders.length === 0) {
+      alert('No orders to cancel.');
+      return;
+    }
+
+    // pop last placed order (LIFO)
+    const last = orders.shift(); // because we used unshift to add newest first
+    // revert values
+    totalOrders = Math.max(0, totalOrders - 1);
+    totalSales = Math.round(Math.max(0, totalSales - last.total) * 100) / 100;
+    totalInventory += last.quantity;
+
+    updateUI();
+  }
+
+  // === Demo buttons binding ===
+  document.getElementById('addOrderBtn').addEventListener('click', ()=> addOrder(300, 1));
+  document.getElementById('addInventoryBtn').addEventListener('click', ()=> addInventory(10));
+  document.getElementById('cancelOrderBtn').addEventListener('click', ()=> cancelLastOrder());
+
+  // initialize UI
+  updateUI();
+
+  // Expose to window for console testing
+  window.addOrder = addOrder;
+  window.addInventory = addInventory;
+  window.cancelLastOrder = cancelLastOrder;
+</script>
+</body>
+</html>
